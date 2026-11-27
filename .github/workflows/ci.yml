@@ -27,7 +27,7 @@ jobs:
           uv pip install ".[dev]"
       - name: import viva_lumenoid pulls zero framework
         run: |
-          uv run python - <<'PY'
+          uv run --no-sync python - <<'PY'
           import viva_lumenoid  # noqa
           import sys
           leaked = [n for n in sys.modules
@@ -36,4 +36,4 @@ jobs:
           print("core import clean")
           PY
       - name: Run tests (engine-free; engine/tyssue tests skip without their backend)
-        run: uv run pytest -q -rs
+        run: uv run --no-sync pytest -q -rs
