@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-only:
+    # Proves the compute core is framework-free and installs without the genuine
+    # engines (LAMMPS/Tyssue): a minimal install imports and runs the engine-free
+    # tests. Engine/Tyssue-dependent tests are expected to skip when their backend
+    # is absent.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - name: Install core only
+        run: |
+          uv venv --python 3.12
+          uv pip install ".[dev]"
+      - name: import viva_lumenoid pulls zero framework
+        run: |
+          uv run python - <<'PY'
+          import viva_lumenoid  # noqa
+          import sys
+          leaked = [n for n in sys.modules
+                    if n.split('.')[0] in {"vivarium_workbench", "discovery_engine", "viva_superpowers"}]
+          assert not leaked, f"framework leaked into core import: {leaked}"
+          print("core import clean")
+          PY
+      - name: Run tests (engine-free; engine/tyssue tests skip without their backend)
+        run: uv run pytest -q -rs

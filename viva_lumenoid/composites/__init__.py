@@ -12,7 +12,7 @@ the two processes.
 """
 from __future__ import annotations
 
-from viva_superpowers.composite_generator import composite_generator
+from process_bigraph.composite_generator import composite_generator
 
 from ..params import CollagenParams
 from ..collagen import register_viva_lumenoid

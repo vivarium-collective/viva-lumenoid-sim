@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from viva_superpowers.visualization import Visualization
+from process_bigraph.visualization import Visualization
 
 from . import viz
 

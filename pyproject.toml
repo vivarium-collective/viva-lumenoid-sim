@@ -1,0 +1,64 @@
+[project]
+name = "viva-lumenoid-sim"
+version = "0.1.0"
+description = "Simulator for the viva-lumenoid research program — coarse-grained collagen IV basement-membrane mechanics + Tyssue vertex coupling: processes, composites, and visualizations. Extracted from viva-lumenoid; installs as the viva_lumenoid package."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [{ name = "Eran Agmon", email = "agmon.eran@gmail.com" }]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+# Compute-only core. `import viva_lumenoid` pulls ONLY these — no vivarium-workbench,
+# viva-discovery-engine, or viva-superpowers. composite_generator + Visualization are
+# imported from process_bigraph directly (the viva_superpowers shims are no longer used).
+# The genuine engines (LAMMPS, Smoldyn, Tyssue) are imported LAZILY and live in extras.
+dependencies = [
+    "process-bigraph",
+    "bigraph-schema",
+    "bigraph-viz>=2.0.3",
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "plotly",
+    "simulariumio",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+# Genuine engines wrapped by the collagen/actomyosin + Tyssue composites, imported
+# lazily so the core installs without them. viva-lammps = LAMMPSProcess wrapper;
+# viva-smoldyn held for surface binders; `lammps` is the LAMMPS python lib itself.
+engines = ["viva-lammps", "viva-smoldyn", "lammps"]
+# Runtime libs the vivarium-tyssue engine needs to RUN the Tyssue composites (R4/R5/E3).
+tyssue-serve = ["tyssue>=1.0", "scikit-image", "tables", "quantities"]
+# The study framework — workbench dashboards + discovery-engine. NOT imported by the
+# sim core (the investigation repo and its workspace scripts use it); install to
+# exercise framework-coupled paths.
+workspace = ["vivarium-workbench", "viva-discovery-engine>=0.3,<0.4"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Allow git-direct-reference deps (the engines / workbench @ git+https://…).
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["viva_lumenoid"]
+
+[tool.uv.sources]
+viva-lammps = { git = "https://github.com/vivarium-collective/viva-lammps.git", branch = "main" }
+viva-smoldyn = { git = "https://github.com/vivarium-collective/viva-smoldyn.git", branch = "main" }
+# For the [workspace] extra only:
+vivarium-workbench = { git = "https://github.com/vivarium-collective/vivarium-workbench.git", branch = "main" }
+
+[tool.uv]
+# Keep discovery-engine on the 0.3.x line graph-wide when the [workspace] extra is
+# installed (matches viva-superpowers @ main). No effect on a core-only install.
+override-dependencies = ["viva-discovery-engine>=0.3,<0.4"]
